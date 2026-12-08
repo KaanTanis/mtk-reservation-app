@@ -56,5 +56,5 @@ Arayüz: http://localhost:5173 (API 8080'de). Veritabanı: `data/app.db`.
 ## Belgeler
 
 - [Plan ve kararlar](docs/PLAN.md)
-- [Yol haritası ve ne yapıldı](docs/ROADMAP.md)
+- [Yol haritası](docs/ROADMAP.md)
 - [Canlıya alma ve işletim](docs/DEPLOY.md)

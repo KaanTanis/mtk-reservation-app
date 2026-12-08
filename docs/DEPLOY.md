@@ -1,17 +1,14 @@
 # Canlıya alma ve işletim
 
-Sunucu: küçük bir Linux VPS (Debian/Ubuntu, systemd). Veritabanı **yerel diskte** durmalı (ağ diski olmaz).
+Küçük bir Linux sunucu (Debian/Ubuntu, systemd) yeterli. Veritabanı yerel diskte durmalı.
 
-## 1. Hazırlık (bir kez)
+Aşağıdaki `kullanici@sunucu` ve `rez.example.com` yerine kendi değerlerinizi yazın. Gerçek sunucu adresi ve parolalar repoya yazılmaz.
 
-- Bir alan adının (ör. `rez.alanadiniz.com`) A kaydı sunucunun IP adresine baksın.
-- Güvenlik duvarında yalnız 22, 80, 443 açık olsun.
-- Sunucuda `curl` ve [Caddy](https://caddyserver.com/docs/install) kurulu olsun.
-- Sunucuda `sudo` yetkili bir kullanıcıyla SSH erişiminiz olsun.
+## İlk kurulum
 
-## 2. İlk kurulum
+Hazırlık: alan adı sunucuya yönlensin; yalnız 22, 80, 443 açık olsun; sunucuda `curl` ve bir ters proxy (Caddy veya nginx) bulunsun.
 
-Bu bilgisayardan (sunucu ARM ise sona `arm64` ekleyin):
+Bu bilgisayardan (ARM sunucuda sona `arm64` ekleyin):
 
 ```bash
 deploy/deploy.sh kullanici@sunucu
@@ -23,40 +20,49 @@ deploy/deploy.sh kullanici@sunucu
 sudo nano /etc/rezervasyon.env
 ```
 
-Sonra aynı `deploy/deploy.sh` komutunu tekrar çalıştırın. Bu kez 55 masa yüklenir, servis ve günlük yedek açılır.
-
-Caddy ayarı: [deploy/Caddyfile](../deploy/Caddyfile) dosyasındaki alan adını değiştirip `/etc/caddy/Caddyfile` yerine koyun, ardından:
-
-```bash
-sudo systemctl reload caddy
-```
-
-Kullanıcıları ekleyin (şifreyi terminalde gizli sorar):
+`deploy/deploy.sh` komutunu tekrar çalıştırın, sonra kullanıcı ekleyin (parola gizli sorulur):
 
 ```bash
 sudo rez user add --email kisi@ornek.com --name "Ad Soyad"
 ```
 
-## 3. Güncelleme
+## Ters proxy
 
-Aynı komut:
+Uygulama yalnız `127.0.0.1:8080` adresini dinler. Birini seçin:
+
+- **Caddy:** [Caddyfile](../deploy/Caddyfile) dosyasını `/etc/caddy/Caddyfile` yapın. Sertifikayı kendisi alır.
+- **nginx + Cloudflare:** [nginx.conf](../deploy/nginx.conf) örneğini kullanın.
+
+Erişim logu açmayın; misafir linkleri loga düşer.
+
+## Güncelleme
 
 ```bash
 deploy/deploy.sh kullanici@sunucu
 ```
 
-Testleri çalıştırır, derler, **önce yedek alır**, yeni sürümü koyar, sağlık kontrolü yapar. Yeni sürüm açılmazsa eskisine döner.
+Testleri çalıştırır, derler, önce yedek alır, yeni sürümü koyar. Açılmazsa eskisine döner.
 
-## 4. Yedekler
+Alan adı veya mekan adı değişirse `/etc/rezervasyon.env` ve proxy ayarını güncelleyip `sudo systemctl restart rezervasyon` çalıştırın.
 
-- Her gün 04:00 (İstanbul): `/var/backups/rezervasyon/rez-*.db`, son 14 tanesi saklanır.
-- Her güncellemeden önce: `guncelleme-*.db`, son 5 tanesi saklanır.
-- Elle yedek: `sudo systemctl start rezervasyon-backup`
-- Durum: `systemctl list-timers rezervasyon-backup.timer` ve `journalctl -u rezervasyon-backup`
+## Sunucudaki dosyalar
 
-### Sunucu dışı kopya (canlıya çıkmadan kurun)
+| Ne | Nerede |
+|---|---|
+| Program | `/opt/rezervasyon/` |
+| Veritabanı | `/var/lib/rezervasyon/app.db` |
+| Ayarlar | `/etc/rezervasyon.env` |
+| Yedekler | `/var/backups/rezervasyon/` |
 
-Sunucu giderse yerel yedek de gider. `rclone` kurup **crypt** tipinde (şifreli) bir hedef tanımlayın:
+## Yedek
+
+Her gün 04:00'te alınır (son 14 tane); her güncellemeden önce de bir tane (son 5). Elle almak için:
+
+```bash
+sudo systemctl start rezervasyon-backup
+```
+
+**Sunucu dışı kopya:** `rclone` ile şifreli (`crypt`) bir hedef tanımlayın:
 
 ```bash
 sudo rclone config --config /etc/rezervasyon-rclone.conf
@@ -70,22 +76,21 @@ sudo chown root:rezervasyon /etc/rezervasyon-rclone.conf
 sudo chmod 640 /etc/rezervasyon-rclone.conf
 ```
 
-Sonra `/etc/rezervasyon.env` içine `REZ_OFFSITE_REMOTE=hedefadi:` yazın ve `sudo systemctl start rezervasyon-backup` ile deneyin.
-Uzak kopyalar otomatik silinmez; saklama süresini (KVKK) depolama tarafında ayarlayın.
+`/etc/rezervasyon.env` içine `REZ_OFFSITE_REMOTE=hedefadi:` yazın. Uzak kopyalar otomatik silinmez.
 
-## 5. Geri yükleme
+## Geri yükleme
 
 ```bash
 sudo /opt/rezervasyon/restore.sh /var/backups/rezervasyon/rez-YYYYMMDD-HHMMSS.db
 ```
 
-Yedeği önce doğrular. Mevcut veritabanını silmez, `/var/lib/rezervasyon/onceki-*` klasörüne taşır (içinde işiniz bitince elle silin).
+Yedeği doğrular; mevcut veritabanını silmez, `onceki-*` klasörüne taşır.
 
-## 6. Sorun giderme
+## Sorun giderme
 
-| Belirti | Bakılacak yer |
+| Belirti | Bakın |
 |---|---|
-| Site açılmıyor | `systemctl status rezervasyon caddy` |
+| Site açılmıyor | `systemctl status rezervasyon` ve proxy |
 | Hata veriyor | `journalctl -u rezervasyon -n 100` |
-| Giriş yapılamıyor | `sudo rez user list`; şifre için `sudo rez user passwd --email ...` |
-| Paylaşım linki yanlış adrese gidiyor | `APP_BASE_URL` |
+| Giriş yapılamıyor | `sudo rez user list`, `sudo rez user passwd --email ...` |
+| Misafir linki yanlış adreste | `APP_BASE_URL` |

@@ -1,4 +1,4 @@
--- 0001_init: full MVP schema (docs/PLAN.md §5).
+-- 0001_init: full schema (see docs/PLAN.md).
 -- All timestamps are INTEGER unix seconds, UTC. Booleans are INTEGER 0/1.
 -- Text columns that may be empty are NOT NULL DEFAULT '' to keep the Go side free of NullString.
 

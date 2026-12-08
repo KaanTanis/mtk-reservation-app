@@ -9,7 +9,7 @@ import (
 	"reservation/internal/seed"
 )
 
-// The sketch was counted by hand: 17×2 + 23×4 + 15×6 = 55 tables (docs/PLAN.md §4).
+// The sketch was counted by hand: 17×2 + 23×4 + 15×6 = 55 tables (docs/PLAN.md).
 func TestEmbeddedCSVMatchesCustomerInventory(t *testing.T) {
 	tables, err := seed.ParseTables(strings.NewReader(seed.TablesCSV))
 	if err != nil {
