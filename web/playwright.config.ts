@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test'
 // Uses the installed Google Chrome, so no browser download is needed.
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: 'readme-shots.spec.ts', // yalnız readme-shots.config.ts ile, deneme sunucusuna karşı çalışır
   reporter: 'list',
   use: {
     channel: 'chrome',
