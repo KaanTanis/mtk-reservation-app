@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { LogOut, Map, Menu, PencilRuler, Share2 } from 'lucide-react'
+import { useLogout, useMe } from '../api/auth'
+import { useFeedback } from './Feedback'
+import Sheet from './Sheet'
+
+/** The rarely-needed things live here, out of the way of the daily flow. */
+export default function MenuButton() {
+  const [open, setOpen] = useState(false)
+  const me = useMe()
+  const logout = useLogout()
+  const navigate = useNavigate()
+  const { toast } = useFeedback()
+
+  const item = 'flex min-h-14 w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[17px] font-medium hover:bg-paper'
+
+  async function copyPlanLink() {
+    const url = `${location.origin}/salon`
+    try {
+      await navigator.clipboard.writeText(url)
+      toast('Salon planı linki kopyalandı')
+    } catch {
+      toast(url)
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Menü"
+        className="flex size-12 items-center justify-center rounded-full text-ink hover:bg-surface"
+      >
+        <Menu size={24} />
+      </button>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={
+          <div>
+            <p className="font-display text-[22px] font-semibold">{me.data?.venue}</p>
+            <p className="text-[15px] text-ink-soft">{me.data?.user.name}</p>
+          </div>
+        }
+      >
+        <div className="mt-2 space-y-1">
+          <button type="button" className={item} onClick={() => { setOpen(false); navigate('/plan/duzenle') }}>
+            <PencilRuler size={22} className="text-ink-soft" />
+            Masaların yerini düzenle
+          </button>
+          <button type="button" className={item} onClick={() => { setOpen(false); window.open('/salon', '_blank') }}>
+            <Map size={22} className="text-ink-soft" />
+            Müşterinin gördüğü salon planı
+          </button>
+          <button type="button" className={item} onClick={copyPlanLink}>
+            <Share2 size={22} className="text-ink-soft" />
+            Salon planı linkini kopyala
+          </button>
+          <div className="my-2 h-px bg-line" />
+          <button
+            type="button"
+            className={`${item} text-pomegranate`}
+            disabled={logout.isPending}
+            onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })}
+          >
+            <LogOut size={22} />
+            Çıkış yap
+          </button>
+        </div>
+      </Sheet>
+    </>
+  )
+}

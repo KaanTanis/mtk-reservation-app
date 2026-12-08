@@ -1,0 +1,14 @@
+#!/bin/sh
+# Sunucuda yönetim komutları: sudo rez user add --email ... --name "..."
+# Komutu doğru ayarlarla ve rezervasyon kullanıcısı olarak çalıştırır
+# (root olarak çalıştırmak veritabanı dosyalarının sahipliğini bozar).
+if [ "$(id -u)" != 0 ]; then
+	echo "sudo ile çalıştırın: sudo rez $*" >&2
+	exit 1
+fi
+set -a
+. /etc/rezervasyon.env
+set +a
+cd /var/lib/rezervasyon || exit 1
+umask 077 # veritabanı dosyaları yalnız sahibine açık olsun
+exec runuser -u rezervasyon -- /opt/rezervasyon/app "$@"

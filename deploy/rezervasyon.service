@@ -1,0 +1,22 @@
+[Unit]
+Description=Rezervasyon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=rezervasyon
+Group=rezervasyon
+EnvironmentFile=/etc/rezervasyon.env
+ExecStart=/opt/rezervasyon/app serve
+WorkingDirectory=/var/lib/rezervasyon
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/rezervasyon
+
+[Install]
+WantedBy=multi-user.target

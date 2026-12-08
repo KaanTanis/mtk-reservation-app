@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/*
+ * Design tokens. Identity: İznik-tile blue for anything you can press, a cool neutral
+ * paper, and three signal colours that each mean exactly one thing:
+ *   turquoise = free / arrived, saffron = waiting for a decision, pomegranate = cancel.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-ink: #1a2233;
+  --color-ink-soft: #5b6475;
+  --color-line: #e3e6eb;
+
+  --color-iznik: #1f4fb8;
+  --color-iznik-deep: #163b8c;
+  --color-iznik-wash: #e8eefb;
+  --color-turq: #0e8f80;
+  --color-turq-wash: #e2f5f2;
+  --color-saffron: #b7791f;
+  --color-saffron-wash: #fdf3dc;
+  --color-pomegranate: #c3303b;
+  --color-pomegranate-wash: #fcebec;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Floor plan: visible keyboard focus on tables. */
+.fp-table:focus-visible .fp-focus {
+  stroke: var(--color-iznik);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes flash {
+  0%, 100% { background-color: transparent; }
+  20% { background-color: var(--color-iznik-wash); }
+}
+.anim-sheet { animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.anim-fade { animation: fade-in 180ms ease-out; }
+.anim-toast { animation: toast-in 200ms ease-out; }
+.anim-flash { animation: flash 1.6s ease-out 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sheet, .anim-fade, .anim-toast, .anim-flash { animation: none; }
+}

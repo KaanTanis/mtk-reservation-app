@@ -1,0 +1,10 @@
+[Unit]
+Description=Rezervasyon yedeği her gün 04:00
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Europe/Istanbul
+# Sunucu o saatte kapalıysa açılınca al.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

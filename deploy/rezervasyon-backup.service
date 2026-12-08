@@ -1,0 +1,17 @@
+[Unit]
+Description=Rezervasyon günlük yedek
+
+[Service]
+Type=oneshot
+User=rezervasyon
+Group=rezervasyon
+EnvironmentFile=/etc/rezervasyon.env
+ExecStart=/opt/rezervasyon/app backup --dir /var/backups/rezervasyon --keep 14
+ExecStartPost=/opt/rezervasyon/offsite.sh
+WorkingDirectory=/var/lib/rezervasyon
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/rezervasyon /var/backups/rezervasyon

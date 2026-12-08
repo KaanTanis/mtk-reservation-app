@@ -1,0 +1,56 @@
+code,capacity,shape,cx,cy,width,height,rotation,group,note
+1,6,rect,812,28,38,54,0,ust-sira,krokide 1 yazili
+2,6,rect,742,28,38,54,0,ust-sira,krokide 2 yazili
+3,6,rect,672,30,38,54,0,ust-sira,krokide 3 yazili
+4,6,rect,598,30,38,54,0,ust-sira,krokide 4 yazili
+5,6,rect,523,30,38,54,0,ust-sira,krokide 5 yazili
+6,6,rect,443,30,38,54,0,ust-sira,krokide 6 yazili
+7,6,rect,236,30,38,54,0,ust-sira,krokide 7 yazili
+8,6,rect,138,30,38,54,0,ust-sira,krokide 8 yazili
+9,6,rect,24,62,42,36,0,sol-duvar,
+10,6,rect,24,137,42,36,0,sol-duvar,
+11,6,rect,24,212,42,36,0,sol-duvar,krokide kirmizi sandalyeli - anlami sorulacak
+12,6,rect,24,285,42,36,0,sol-duvar,
+13,6,rect,24,355,42,36,0,sol-duvar,
+14,6,rect,24,425,42,36,0,sol-duvar,
+15,6,rect,24,495,42,36,0,sol-duvar,
+16,2,square,102,285,26,26,0,sol-ikili,
+17,2,square,102,350,26,26,0,sol-ikili,
+18,2,square,102,415,26,26,0,sol-ikili,
+19,2,square,102,492,26,26,0,sol-ikili,
+20,4,rect,170,350,48,28,0,sol-dortlu,
+21,4,rect,170,403,48,28,0,sol-dortlu,
+22,4,rect,170,458,48,28,0,sol-dortlu,
+23,4,rect,170,512,48,28,0,sol-dortlu,
+24,4,rect,145,113,40,30,-28,sol-capraz,
+25,4,rect,158,165,40,30,-28,sol-capraz,
+26,4,rect,145,232,40,30,-32,sol-capraz,
+27,4,rect,228,125,40,30,35,sol-capraz,
+28,4,rect,228,198,40,30,-35,sol-capraz,
+29,4,rect,298,127,28,40,0,orta-izgara,
+30,4,rect,357,127,28,40,0,orta-izgara,
+31,4,rect,417,125,28,40,0,orta-izgara,
+32,4,rect,298,195,28,40,0,orta-izgara,
+33,4,rect,357,193,28,40,0,orta-izgara,
+34,4,rect,417,193,28,40,0,orta-izgara,
+35,4,rect,298,265,28,40,0,orta-izgara,
+36,4,rect,357,265,28,40,0,orta-izgara,
+37,4,rect,417,265,28,40,0,orta-izgara,
+38,4,rect,503,130,32,40,-40,orta-capraz,kolon yaninda
+39,4,rect,500,255,32,40,-40,orta-capraz,kolon yaninda
+40,2,square,572,125,26,26,40,sag-ikili-capraz,
+41,2,square,627,123,26,26,40,sag-ikili-capraz,
+42,2,square,515,195,26,26,40,sag-ikili-capraz,
+43,2,square,567,197,26,26,40,sag-ikili-capraz,
+44,2,square,625,197,26,26,40,sag-ikili-capraz,
+45,2,square,678,198,26,26,40,sag-ikili-capraz,
+46,2,square,562,270,26,26,40,sag-ikili-capraz,
+47,2,square,625,270,26,26,40,sag-ikili-capraz,
+48,2,square,682,270,26,26,40,sag-ikili-capraz,
+49,2,square,673,101,24,22,0,sag-ikili,
+50,2,square,750,110,24,24,0,sag-ikili,
+51,2,square,748,198,24,24,0,sag-ikili,
+52,2,square,748,275,24,24,0,sag-ikili,
+53,4,rect,828,113,46,34,0,sag-duvar,
+54,4,rect,828,190,46,34,0,sag-duvar,
+55,4,rect,828,265,46,34,0,sag-duvar,
