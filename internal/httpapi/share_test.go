@@ -83,7 +83,7 @@ func TestShareStaffRequiresAuthAndReservation(t *testing.T) {
 
 func TestPublicShareExposesOnlyAllowedFields(t *testing.T) {
 	s, h, c := signedIn(t)
-	id := createRes(t, s, h, c, "2026-12-08", "24")
+	id := createRes(t, s, h, c, "2026-12-08", "30")
 	tok := newShare(t, h, c, id)
 
 	rec := publicGet(h, tok)
@@ -120,7 +120,7 @@ func TestPublicShareExposesOnlyAllowedFields(t *testing.T) {
 
 func TestShareTokenStoredOnlyAsHash(t *testing.T) {
 	s, h, c := signedIn(t)
-	tok := newShare(t, h, c, createRes(t, s, h, c, "2026-12-08", "24"))
+	tok := newShare(t, h, c, createRes(t, s, h, c, "2026-12-08", "30"))
 
 	rows, err := s.db.R.Query(`SELECT * FROM share_tokens`)
 	if err != nil {
@@ -157,7 +157,7 @@ func TestShareTokenStoredOnlyAsHash(t *testing.T) {
 
 func TestShareRegenerateRevokeAndStatus(t *testing.T) {
 	s, h, c := signedIn(t)
-	id := createRes(t, s, h, c, "2026-12-08", "24")
+	id := createRes(t, s, h, c, "2026-12-08", "30")
 	path := fmt.Sprintf("/api/reservations/%d/share", id)
 
 	var st struct {
@@ -219,7 +219,7 @@ func TestShareRegenerateRevokeAndStatus(t *testing.T) {
 
 func TestShareCancelledStillWorks(t *testing.T) {
 	s, h, c := signedIn(t)
-	id := createRes(t, s, h, c, "2026-12-08", "24")
+	id := createRes(t, s, h, c, "2026-12-08", "30")
 	tok := newShare(t, h, c, id)
 	rec := do(h, req{method: "POST", path: fmt.Sprintf("/api/reservations/%d/status", id), body: `{"status":"cancelled"}`, cookie: c})
 	if rec.Code != 200 {
@@ -249,7 +249,7 @@ func TestShareExpiresThirtyDaysAfterEvent(t *testing.T) {
 		{"2026-01-01", 404},
 		{"2027-01-01", 200}, // future
 	} {
-		tok := newShare(t, h, c, createRes(t, s, h, c, tc.date, "24"))
+		tok := newShare(t, h, c, createRes(t, s, h, c, tc.date, "30"))
 		rec := publicGet(h, tok)
 		if rec.Code != tc.want {
 			t.Errorf("event on %s: %d, want %d (%s)", tc.date, rec.Code, tc.want, rec.Body)
@@ -293,7 +293,7 @@ func TestSPAShareRouteNotIndexed(t *testing.T) {
 
 func TestPublicFloorPlan(t *testing.T) {
 	s, h, _ := signedIn(t)
-	if _, err := s.db.W.Exec(`UPDATE restaurant_tables SET is_active = 0 WHERE code = '24'`); err != nil {
+	if _, err := s.db.W.Exec(`UPDATE restaurant_tables SET is_active = 0 WHERE code = '30'`); err != nil {
 		t.Fatal(err)
 	}
 	var total int
@@ -310,7 +310,7 @@ func TestPublicFloorPlan(t *testing.T) {
 		Tables []map[string]any `json:"tables"`
 	}
 	decode(t, rec.Body, &out)
-	if len(out.Tables) != total || total != 54 {
+	if len(out.Tables) != total || total != 55 {
 		t.Fatalf("tables %d (active %d)", len(out.Tables), total)
 	}
 	want := []string{"capacity", "code", "cx", "cy", "height", "rotation", "shape", "width"}
@@ -318,7 +318,7 @@ func TestPublicFloorPlan(t *testing.T) {
 		if !slices.Equal(keysOf(tb), want) {
 			t.Fatalf("keys %v", keysOf(tb))
 		}
-		if tb["code"] == "24" {
+		if tb["code"] == "30" {
 			t.Fatal("inactive table listed")
 		}
 	}
@@ -328,7 +328,7 @@ func TestPublicFloorPlanAllTables(t *testing.T) {
 	_, h, _ := signedIn(t)
 	var out struct{ Tables []any }
 	decode(t, do(h, req{method: "GET", path: "/api/public/floor-plan"}).Body, &out)
-	if len(out.Tables) != 55 {
+	if len(out.Tables) != 56 {
 		t.Fatalf("got %d tables", len(out.Tables))
 	}
 }

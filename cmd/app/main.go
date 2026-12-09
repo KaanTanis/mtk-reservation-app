@@ -27,6 +27,7 @@ komutlar:
   migrate    veritabanı şemasını güncelle
   seed       başlangıç verisi yükle (seed tables)
   user       kullanıcı yönetimi (add | passwd | disable)
+  hold       masaları bir organizasyonda "Rezerve" olarak ayır
   backup     veritabanı yedeği al
 `
 
@@ -54,6 +55,8 @@ func main() {
 		err = cmdSeed(ctx, cfg, os.Args[2:])
 	case "user":
 		err = cmdUser(ctx, cfg, os.Args[2:])
+	case "hold":
+		err = cmdHold(ctx, cfg, os.Args[2:])
 	case "backup":
 		err = cmdBackup(ctx, cfg, os.Args[2:])
 	case "-h", "--help", "help":

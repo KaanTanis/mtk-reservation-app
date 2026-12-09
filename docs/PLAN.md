@@ -9,7 +9,8 @@
 - Bir organizasyonda bir masanın en fazla bir aktif (iptal olmayan) kaydı olur.
 - Bir kayıt birden çok masa alabilir. Kapasite yetmezse gerekçe istenir; dolu masa hiçbir şekilde verilemez.
 - Kaydı olan organizasyon silinmez.
-- Her kullanıcı yöneticidir; rol ve yetki yoktur. Kullanıcılar komut satırından eklenir.
+- Müşteriye gönderilecek "müsait masalar" görseli tarayıcıda, ekrandaki anlık durumdan üretilir (sunucu yok). Opsiyon ve kesin kayıtlı masalar "dolu" görünür; isim, telefon, not yoktur. Görselin kendisi ne yapılacağını anlatır.
+- Her kullanıcı yöneticidir; rol ve yetki yoktur. Kullanıcılar arayüzden (Kullanıcılar sayfası) ya da komut satırından yönetilir: ekleme, kapatma/açma, şifre sıfırlama. Herkes kendi şifresini değiştirir (mevcut şifre sorulur). Kendini ya da son aktif kullanıcıyı kapatmak engellenir.
 
 ## Teknoloji
 
@@ -32,7 +33,7 @@ Tablolar: `users`, `sessions`, `restaurant_tables`, `events`, `reservations`, `r
 
 ## Salon planı
 
-55 masa: 15 adet 6 kişilik, 23 adet 4 kişilik, 17 adet 2 kişilik. Başlangıç verisi [masalar.csv](../internal/seed/masalar.csv), koordinatlar [krokiyle](reference/salon-kroki.jpg) birebir (`viewBox 0 0 857 542`). Yerleşim uygulama içindeki düzenleyiciden değiştirilir; masa silinmez, pasifleştirilir.
+56 masa: 1 adet 8 kişilik, 15 adet 6 kişilik, 23 adet 4 kişilik, 17 adet 2 kişilik. Restoranın kendine ayırdığı masalar normal kayıt olarak tutulur: `app hold --event ID --tables 11,40,43,46,50,59 --user e-posta` her biri için "Rezerve" adlı, düzenlenebilir bir kayıt açar. Başlangıç verisi [masalar.csv](../internal/seed/masalar.csv), koordinatlar [krokiyle](reference/salon-kroki.jpg) birebir (`viewBox 0 0 857 542`). Yerleşim uygulama içindeki düzenleyiciden değiştirilir; masa silinmez, pasifleştirilir.
 
 ## API
 
@@ -41,6 +42,9 @@ Aksi belirtilmedikçe oturum gerekir. Hepsi `/api` altındadır.
 | Uç | İş |
 |---|---|
 | `POST /login`, `POST /logout`, `GET /me` | Oturum (giriş hız sınırlı) |
+| `POST /me/password` | Kendi şifreni değiştir (mevcut şifre ister; diğer oturumlar kapanır) |
+| `GET`, `POST /users` | Kullanıcı listesi, yeni kullanıcı |
+| `POST /users/{id}/active`, `POST /users/{id}/password` | Kapat/aç, şifre sıfırla |
 | `GET /events`, `POST /events` | Organizasyonlar |
 | `GET`, `PUT`, `DELETE /events/{id}` | Tek organizasyon |
 | `POST /events/{id}/reservations` | Yeni kayıt |
@@ -51,7 +55,7 @@ Aksi belirtilmedikçe oturum gerekir. Hepsi `/api` altındadır.
 | `GET /public/r/{token}` | Misafirin kaydı (oturumsuz) |
 | `GET /public/floor-plan` | Mekan adı ve yerleşim (oturumsuz) |
 
-Hata biçimi: `{"error": {"code", "message", "details"}}`. Önemli kodlar: `validation`, `table_conflict` (409), `capacity_short`, `invalid_transition`, `event_not_empty` (409).
+Hata biçimi: `{"error": {"code", "message", "details"}}`. Önemli kodlar: `validation`, `table_conflict` (409), `capacity_short`, `invalid_transition`, `event_not_empty` (409), `email_taken` (409), `wrong_password` (422), `last_active_user` (409).
 
 ## Güvenlik ve gizlilik
 

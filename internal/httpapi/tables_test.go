@@ -74,7 +74,7 @@ func TestLayoutRequiresAuth(t *testing.T) {
 
 func TestLayoutMoveTableKeepsCode(t *testing.T) {
 	_, h, c := signedIn(t)
-	tb := findTable(listTables(t, h, c), "24")
+	tb := findTable(listTables(t, h, c), "30")
 	tb.Cx, tb.Cy, tb.Rotation = 100, 200, 45
 	rec, code, body := putLayout(h, c, tb)
 	if code != 200 {
@@ -82,10 +82,10 @@ func TestLayoutMoveTableKeepsCode(t *testing.T) {
 	}
 	var resp struct{ Tables []layoutTable }
 	decode(t, rec, &resp)
-	if len(resp.Tables) != 55 {
+	if len(resp.Tables) != 56 {
 		t.Fatalf("response count %d", len(resp.Tables))
 	}
-	got := findTable(listTables(t, h, c), "24")
+	got := findTable(listTables(t, h, c), "30")
 	if got.ID != tb.ID || got.Cx != 100 || got.Cy != 200 || got.Rotation != 45 {
 		t.Fatalf("after move %+v", got)
 	}
@@ -99,7 +99,7 @@ func TestLayoutInsertNewTable(t *testing.T) {
 		t.Fatalf("put: %d %s", code, body)
 	}
 	after := listTables(t, h, c)
-	if len(after) != len(before)+1 || len(after) != 56 {
+	if len(after) != len(before)+1 || len(after) != 57 {
 		t.Fatalf("count %d", len(after))
 	}
 	n := after[len(after)-1]
@@ -111,13 +111,13 @@ func TestLayoutInsertNewTable(t *testing.T) {
 func TestLayoutSwapCodes(t *testing.T) {
 	_, h, c := signedIn(t)
 	ts := listTables(t, h, c)
-	a, b := findTable(ts, "24"), findTable(ts, "16")
-	a.Code, b.Code = "16", "24"
+	a, b := findTable(ts, "30"), findTable(ts, "21")
+	a.Code, b.Code = "21", "30"
 	if _, code, body := putLayout(h, c, a, b); code != 200 {
 		t.Fatalf("swap: %d %s", code, body)
 	}
 	ts = listTables(t, h, c)
-	if findTable(ts, "16").ID != a.ID || findTable(ts, "24").ID != b.ID {
+	if findTable(ts, "21").ID != a.ID || findTable(ts, "30").ID != b.ID {
 		t.Fatal("codes not swapped")
 	}
 }
@@ -125,8 +125,8 @@ func TestLayoutSwapCodes(t *testing.T) {
 func TestLayoutDuplicateCode(t *testing.T) {
 	_, h, c := signedIn(t)
 	ts := listTables(t, h, c)
-	a := findTable(ts, "24")
-	a.Code = "16" // taken by an existing table not in the request
+	a := findTable(ts, "30")
+	a.Code = "21" // taken by an existing table not in the request
 	_, code, body := putLayout(h, c, findTable(ts, "17"), a)
 	if code != 422 {
 		t.Fatalf("got %d %s", code, body)
@@ -135,7 +135,7 @@ func TestLayoutDuplicateCode(t *testing.T) {
 		t.Fatalf("fields %v", f)
 	}
 	// Nothing was written.
-	if findTable(listTables(t, h, c), "24").ID != a.ID {
+	if findTable(listTables(t, h, c), "30").ID != a.ID {
 		t.Fatal("table 24 lost")
 	}
 	// Two new tables with the same code.
@@ -148,7 +148,7 @@ func TestLayoutDuplicateCode(t *testing.T) {
 
 func TestLayoutValidation(t *testing.T) {
 	_, h, c := signedIn(t)
-	a := findTable(listTables(t, h, c), "24")
+	a := findTable(listTables(t, h, c), "30")
 
 	bad := a
 	bad.Capacity = 0
@@ -180,12 +180,12 @@ func TestLayoutValidation(t *testing.T) {
 func TestLayoutRotationNormalized(t *testing.T) {
 	_, h, c := signedIn(t)
 	for in, want := range map[float64]float64{270: -90, -180: 180, 180: 180, 540: 180, -90: -90} {
-		a := findTable(listTables(t, h, c), "24")
+		a := findTable(listTables(t, h, c), "30")
 		a.Rotation = in
 		if _, code, body := putLayout(h, c, a); code != 200 {
 			t.Fatalf("rot %v: %d %s", in, code, body)
 		}
-		if got := findTable(listTables(t, h, c), "24").Rotation; got != want {
+		if got := findTable(listTables(t, h, c), "30").Rotation; got != want {
 			t.Errorf("rotation %v → %v, want %v", in, got, want)
 		}
 	}
@@ -194,7 +194,7 @@ func TestLayoutRotationNormalized(t *testing.T) {
 func TestLayoutLeavesOtherTablesUntouched(t *testing.T) {
 	_, h, c := signedIn(t)
 	before := listTables(t, h, c)
-	a := findTable(before, "24")
+	a := findTable(before, "30")
 	a.Cx = 10
 	if _, code, body := putLayout(h, c, a); code != 200 {
 		t.Fatalf("%d %s", code, body)
@@ -212,13 +212,13 @@ func TestLayoutLeavesOtherTablesUntouched(t *testing.T) {
 
 func TestLayoutRenamedTableKeepsReservation(t *testing.T) {
 	s, h, c := signedIn(t)
-	t24 := tableID(t, s, "24")
+	t24 := tableID(t, s, "30")
 	evID := newEventHTTP(t, h, c, "2026-12-08")
 	rec := do(h, req{method: "POST", path: fmt.Sprintf("/api/events/%d/reservations", evID), body: resBody(4, t24), cookie: c})
 	if rec.Code != 201 {
 		t.Fatalf("create: %d %s", rec.Code, rec.Body)
 	}
-	a := findTable(listTables(t, h, c), "24")
+	a := findTable(listTables(t, h, c), "30")
 	a.Code = "24A"
 	if _, code, body := putLayout(h, c, a); code != 200 {
 		t.Fatalf("put: %d %s", code, body)

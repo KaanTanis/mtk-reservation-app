@@ -26,17 +26,17 @@ test('organizasyon → kayıt sihirbazı → salon → kesinleştir → misafire
     await noHorizontalOverflow(page)
   })
 
-  await test.step('sihirbaz: 4 kişi → masa 24 (planda) → misafir → kaydet', async () => {
+  await test.step('sihirbaz: 4 kişi → masa 30 (planda) → misafir → kaydet', async () => {
     await page.getByRole('link', { name: 'Yeni kayıt' }).tap()
     await page.getByRole('button', { name: '4 kişi' }).tap()
-    await expect(page.getByText('En uygun boş masa')).toBeVisible()
-    await page.getByRole('button', { name: 'Başka masa seç' }).tap()
+    await expect(page.getByText('Henüz masa seçilmedi')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Devam' })).toBeDisabled()
+    await page.getByRole('button', { name: 'Masa seç' }).tap()
     const dialog = page.getByRole('dialog')
-    const suggested = await dialog.locator('svg [aria-pressed="true"]').getAttribute('aria-label')
-    await dialog.getByRole('button', { name: suggested! }).tap()
-    await dialog.getByRole('button', { name: 'Masa 24, 4 kişilik, boş' }).tap()
+    await expect(dialog.locator('svg [aria-pressed="true"]')).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Masa 30, 4 kişilik, boş' }).tap()
     await dialog.getByRole('button', { name: 'Tamam' }).tap()
-    await expect(page.getByText('Masa 24', { exact: true })).toBeVisible()
+    await expect(page.getByText('Masa 30', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Devam' }).tap()
     await page.getByLabel('Ad soyad').fill('Duman Testi')
     await page.getByLabel('Telefon').fill('0532 000 11 22')
@@ -48,9 +48,21 @@ test('organizasyon → kayıt sihirbazı → salon → kesinleştir → misafire
     await noHorizontalOverflow(page)
   })
 
-  await test.step('salonda masa 24 opsiyon olarak dolu', async () => {
+  await test.step('salonda masa 30 opsiyon olarak dolu', async () => {
     await page.getByRole('link', { name: 'Salon' }).tap()
-    await expect(page.getByRole('button', { name: 'Masa 24, opsiyon: Duman Testi, 4 kişi' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Masa 30, opsiyon: Duman Testi, 4 kişi' })).toBeVisible()
+  })
+
+  await test.step('müsait masalar görseli: üretilir, kişi bilgisi içermez', async () => {
+    await page.getByRole('button', { name: 'Müsait masaları müşteriye gönder' }).tap()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('img', { name: /müsait masalar görseli/ })).toBeVisible({ timeout: 10_000 })
+    await expect(dialog.getByRole('link', { name: 'Görseli indir' })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Açıklamayı kopyala' })).toBeVisible()
+    await expect(dialog).toContainText('55 müsait masa') // 56 masa, 30 numara opsiyonda
+    await expect(dialog).not.toContainText('Duman Testi')
+    await expect(dialog).not.toContainText('0532')
+    await dialog.getByRole('button', { name: 'Kapat' }).tap()
     await page.getByRole('link', { name: 'Liste' }).tap()
   })
 
@@ -79,8 +91,69 @@ test('organizasyon → kayıt sihirbazı → salon → kesinleştir → misafire
     await expect(p.locator('body')).not.toContainText('0532')
     await noHorizontalOverflow(p)
     await p.goto(new URL('/salon', link).toString())
-    await expect(p.getByText(/toplam 55 masa/)).toBeVisible()
+    await expect(p.getByText(/toplam 56 masa/)).toBeVisible()
     await expect(p.locator('body')).not.toContainText('Duman')
     await guest.close()
+  })
+})
+
+test('kullanıcı ekle → şifre sıfırla → yeni kullanıcı şifresini değiştirir', async ({ page, browser }) => {
+  await test.step('giriş, menüden Kullanıcılar', async () => {
+    await page.goto('/')
+    await page.getByLabel('E-posta').fill('e2e@ornek.test')
+    await page.getByLabel('Şifre').fill('e2e-test-sifresi')
+    await page.getByRole('button', { name: 'Giriş yap' }).tap()
+    await page.getByRole('button', { name: 'Menü' }).tap()
+    await page.getByRole('button', { name: 'Kullanıcılar' }).tap()
+    await expect(page.getByRole('heading', { name: 'Kullanıcılar' })).toBeVisible()
+    await noHorizontalOverflow(page)
+  })
+
+  await test.step('yeni kullanıcı ekle', async () => {
+    await page.getByRole('button', { name: 'Yeni kullanıcı' }).tap()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByLabel('Ad soyad').fill('Deneme Kişi')
+    await sheet.getByLabel('E-posta').fill('deneme@ornek.test')
+    await sheet.getByLabel('Şifre').fill('kisa')
+    await sheet.getByRole('button', { name: 'Kullanıcıyı ekle' }).tap()
+    await expect(sheet.getByText(/en az 8 karakter/).first()).toBeVisible()
+    await sheet.getByLabel('Şifre').fill('ilk-sifre-123')
+    await sheet.getByRole('button', { name: 'Kullanıcıyı ekle' }).tap()
+    await expect(page.getByText('Deneme Kişi eklendi')).toBeVisible()
+    await expect(page.getByText('deneme@ornek.test')).toBeVisible()
+  })
+
+  await test.step('şifresini sıfırla', async () => {
+    await page.getByRole('button', { name: 'Şifre sıfırla' }).tap()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByLabel('Yeni şifre').fill('sifirlanan-sifre-1')
+    await sheet.getByRole('button', { name: 'Şifreyi belirle' }).tap()
+    await expect(page.getByText('Deneme Kişi için yeni şifre belirlendi')).toBeVisible()
+  })
+
+  await test.step('yeni kullanıcı girer ve kendi şifresini değiştirir', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, locale: 'tr-TR' })
+    const p = await ctx.newPage()
+    await p.goto('http://127.0.0.1:8099/')
+    await p.getByLabel('E-posta').fill('deneme@ornek.test')
+    await p.getByLabel('Şifre').fill('sifirlanan-sifre-1')
+    await p.getByRole('button', { name: 'Giriş yap' }).tap()
+    await p.getByRole('button', { name: 'Menü' }).tap()
+    await p.getByRole('button', { name: 'Şifremi değiştir' }).tap()
+    await expect(p.getByRole('heading', { name: 'Şifremi değiştir' })).toBeVisible()
+    await p.getByLabel('Mevcut şifre').fill('sifirlanan-sifre-1')
+    await p.locator('input[autocomplete=new-password]').first().fill('benim-sifrem-77')
+    await p.locator('input[autocomplete=new-password]').last().fill('benim-sifrem-77')
+    await p.getByRole('button', { name: 'Şifreyi değiştir' }).tap()
+    await expect(p.getByRole('heading', { name: 'Organizasyonlar' })).toBeVisible()
+    await noHorizontalOverflow(p)
+    await ctx.close()
+  })
+
+  await test.step('kapatılan kullanıcı giremez', async () => {
+    await page.getByRole('button', { name: 'Kapat' }).tap()
+    await page.getByRole('dialog').getByRole('button', { name: 'Evet, kapat' }).tap()
+    await expect(page.getByText('Deneme Kişi kapatıldı')).toBeVisible()
+    await expect(page.getByText('Kapalı', { exact: true })).toBeVisible()
   })
 })

@@ -61,6 +61,20 @@ func (q *Queries) DeleteUserSessions(ctx context.Context, userID int64) error {
 	return err
 }
 
+const deleteUserSessionsExcept = `-- name: DeleteUserSessionsExcept :exec
+DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?
+`
+
+type DeleteUserSessionsExceptParams struct {
+	UserID    int64
+	TokenHash string
+}
+
+func (q *Queries) DeleteUserSessionsExcept(ctx context.Context, arg DeleteUserSessionsExceptParams) error {
+	_, err := q.db.ExecContext(ctx, deleteUserSessionsExcept, arg.UserID, arg.TokenHash)
+	return err
+}
+
 const getSessionUser = `-- name: GetSessionUser :one
 SELECT u.id, u.name, u.email, u.password_hash, u.is_active, u.created_at, u.updated_at
 FROM sessions s

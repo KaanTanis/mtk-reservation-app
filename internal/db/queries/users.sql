@@ -17,3 +17,12 @@ UPDATE users SET password_hash = ?, updated_at = ? WHERE email = ?;
 
 -- name: SetUserActive :execrows
 UPDATE users SET is_active = ?, updated_at = ? WHERE email = ?;
+
+-- name: UpdateUserPasswordByID :execrows
+UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?;
+
+-- name: SetUserActiveByID :execrows
+UPDATE users SET is_active = ?, updated_at = ? WHERE id = ?;
+
+-- name: CountActiveUsers :one
+SELECT COUNT(*) FROM users WHERE is_active = 1;

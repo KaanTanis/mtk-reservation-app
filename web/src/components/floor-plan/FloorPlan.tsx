@@ -110,6 +110,7 @@ export function Legend({ items, labels = {} }: { items: Tone[]; labels?: Partial
     small: ['bg-saffron-wash border-saffron', 'Tek başına küçük'],
     off: ['bg-paper border-dashed border-line', 'Kullanılmıyor'],
     neutral: ['bg-surface border-ink-soft', 'Masa'],
+    pick: ['bg-turq border-turq', 'Müsait'],
   }
   return (
     <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-[14px] text-ink-soft">

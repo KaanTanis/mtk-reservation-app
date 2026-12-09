@@ -51,6 +51,11 @@ func (s *Server) Routes() http.Handler {
 
 	// Signed-in (everyone is an admin)
 	mux.Handle("GET /api/me", s.requireAuth(s.handleMe))
+	mux.Handle("POST /api/me/password", s.loginLimiter.middleware(s.requireAuth(s.handleChangeOwnPassword)))
+	mux.Handle("GET /api/users", s.requireAuth(s.handleListUsers))
+	mux.Handle("POST /api/users", s.requireAuth(s.handleCreateUser))
+	mux.Handle("POST /api/users/{id}/active", s.requireAuth(s.handleSetUserActive))
+	mux.Handle("POST /api/users/{id}/password", s.requireAuth(s.handleResetUserPassword))
 	mux.Handle("GET /api/tables", s.requireAuth(s.handleListTables))
 	mux.Handle("PUT /api/tables/layout", s.requireAuth(s.handleSaveLayout))
 	mux.Handle("GET /api/events", s.requireAuth(s.handleListEvents))

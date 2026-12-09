@@ -4,10 +4,12 @@ import EventPage from './pages/EventPage'
 import EventsPage from './pages/EventsPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import PasswordPage from './pages/PasswordPage'
 import PlanEditorPage from './pages/PlanEditorPage'
 import PublicFloorPlanPage from './pages/PublicFloorPlanPage'
 import PublicReservationPage from './pages/PublicReservationPage'
 import ReservationFormPage from './pages/ReservationFormPage'
+import UsersPage from './pages/UsersPage'
 
 // URL scheme:
 //   /                              organisations (upcoming first)
@@ -15,6 +17,8 @@ import ReservationFormPage from './pages/ReservationFormPage'
 //   /o/:eventId/yeni?masa=…        new booking, optionally for a table picked on the plan
 //   /kayit/:id/duzenle             change a booking
 //   /plan/duzenle                  move tables on the floor plan
+//   /kullanicilar                  user management
+//   /hesap/sifre                   change own password
 //   /r/:token, /salon              public (no session)
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -31,6 +35,8 @@ export const router = createBrowserRouter([
           { path: '/o/:eventId/yeni', element: <ReservationFormPage /> },
           { path: '/kayit/:id/duzenle', element: <ReservationFormPage /> },
           { path: '/plan/duzenle', element: <PlanEditorPage /> },
+          { path: '/kullanicilar', element: <UsersPage /> },
+          { path: '/hesap/sifre', element: <PasswordPage /> },
         ],
       },
     ],

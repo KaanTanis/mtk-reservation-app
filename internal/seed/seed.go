@@ -17,17 +17,24 @@ import (
 	"reservation/internal/db/store"
 )
 
-// TablesCSV: code,capacity,shape,cx,cy,width,height,rotation,group,note
-// Coordinates are measured off docs/reference/salon-kroki.jpg (857×542) and are
-// meant to be fine-tuned in the floor-plan editor.
+// TablesCSV: code,capacity,shape,cx,cy,width,height,rotation,group,reservable,note
+// Coordinates are in the 857×542 floor-plan space (see docs/reference/salon-kroki.jpg) and
+// are meant to be fine-tuned in the floor-plan editor. reservable=0 marks a table the
+// restaurant keeps for itself.
 //
 //go:embed masalar.csv
 var TablesCSV string
 
-var tablesHeader = []string{"code", "capacity", "shape", "cx", "cy", "width", "height", "rotation", "group", "note"}
+var tablesHeader = []string{"code", "capacity", "shape", "cx", "cy", "width", "height", "rotation", "group", "reservable", "note"}
+
+// Table is one CSV row.
+type Table struct {
+	store.InsertTableIfMissingParams
+	Reservable bool
+}
 
 // ParseTables reads and validates the CSV without touching the database.
-func ParseTables(r io.Reader) ([]store.InsertTableIfMissingParams, error) {
+func ParseTables(r io.Reader) ([]Table, error) {
 	cr := csv.NewReader(r)
 	cr.FieldsPerRecord = len(tablesHeader)
 	rows, err := cr.ReadAll()
@@ -39,15 +46,22 @@ func ParseTables(r io.Reader) ([]store.InsertTableIfMissingParams, error) {
 	}
 
 	seen := map[string]bool{}
-	var out []store.InsertTableIfMissingParams
+	var out []Table
 	for i, rec := range rows[1:] {
 		line := i + 2
-		p := store.InsertTableIfMissingParams{
+		p := Table{InsertTableIfMissingParams: store.InsertTableIfMissingParams{
 			Code:      strings.TrimSpace(rec[0]),
 			Shape:     strings.TrimSpace(rec[2]),
 			GroupName: strings.TrimSpace(rec[8]),
-			Note:      strings.TrimSpace(rec[9]),
+			Note:      strings.TrimSpace(rec[10]),
 			SortOrder: int64(i),
+		}}
+		switch strings.TrimSpace(rec[9]) {
+		case "1":
+			p.Reservable = true
+		case "0":
+		default:
+			return nil, fmt.Errorf("satır %d: reservable 0 ya da 1 olmalı: %q", line, rec[9])
 		}
 		if p.Code == "" || seen[p.Code] {
 			return nil, fmt.Errorf("satır %d: boş ya da tekrar eden masa kodu %q", line, p.Code)
@@ -74,8 +88,10 @@ func ParseTables(r io.Reader) ([]store.InsertTableIfMissingParams, error) {
 }
 
 // Tables inserts every table whose code does not exist yet; existing rows (possibly
-// edited in the floor-plan editor) are left alone. Returns how many were inserted.
-func Tables(ctx context.Context, d *db.DB, r io.Reader) (int, error) {
+// edited in the floor-plan editor) are left alone. With replace, all existing tables are
+// replaced; those a reservation has held are kept inactive as "eski-<kod>". Returns how many
+// were inserted.
+func Tables(ctx context.Context, d *db.DB, r io.Reader, replace bool) (int, error) {
 	params, err := ParseTables(r)
 	if err != nil {
 		return 0, fmt.Errorf("masa CSV: %w", err)
@@ -83,12 +99,33 @@ func Tables(ctx context.Context, d *db.DB, r io.Reader) (int, error) {
 	now := time.Now().Unix()
 	inserted := 0
 	err = d.WriteTx(ctx, func(tx *sql.Tx) error {
+		if replace {
+			// Tables that reservations still point at (history, even cancelled) cannot be
+			// deleted: they stay as inactive "eski-<kod>" rows so the new codes are free.
+			if _, err := tx.ExecContext(ctx, `
+				UPDATE restaurant_tables
+				SET code = 'eski-' || code, is_active = 0, is_reservable = 0,
+				    note = 'Eski plandan; kayıt geçmişi için tutuluyor', updated_at = ?
+				WHERE id IN (SELECT table_id FROM reservation_tables)`, now); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, `
+				DELETE FROM restaurant_tables
+				WHERE id NOT IN (SELECT table_id FROM reservation_tables)`); err != nil {
+				return err
+			}
+		}
 		q := store.New(tx)
 		for _, p := range params {
 			p.CreatedAt, p.UpdatedAt = now, now
-			n, err := q.InsertTableIfMissing(ctx, p)
+			n, err := q.InsertTableIfMissing(ctx, p.InsertTableIfMissingParams)
 			if err != nil {
 				return fmt.Errorf("masa %s: %w", p.Code, err)
+			}
+			if n == 1 && !p.Reservable {
+				if _, err := tx.ExecContext(ctx, `UPDATE restaurant_tables SET is_reservable = 0 WHERE code = ?`, p.Code); err != nil {
+					return fmt.Errorf("masa %s: %w", p.Code, err)
+				}
 			}
 			inserted += int(n)
 		}

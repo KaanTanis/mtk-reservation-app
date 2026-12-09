@@ -50,6 +50,7 @@ export default function StaticLayer() {
       <circle cx={460} cy={143} r={10} fill="#292524" />
       <circle cx={675} cy={146} r={10} fill="#292524" />
       <circle cx={466} cy={282} r={10} fill="#292524" />
+      <rect x={0} y={238} width={14} height={25} fill="#292524" />
     </g>
   )
 }

@@ -1,7 +1,8 @@
 import type { KeyboardEvent } from 'react'
 import type { Table } from '../../api/types'
 
-export type Tone = 'free' | 'busy' | 'small' | 'off' | 'neutral'
+/** 'pick' is a solid, high-contrast "this one is available" for pictures sent to guests. */
+export type Tone = 'free' | 'busy' | 'small' | 'off' | 'neutral' | 'pick'
 
 const fills: Record<Tone, { fill: string; stroke: string; text: string }> = {
   free: { fill: '#e2f5f2', stroke: '#0e8f80', text: '#0a5c53' },
@@ -9,6 +10,7 @@ const fills: Record<Tone, { fill: string; stroke: string; text: string }> = {
   small: { fill: '#fdf3dc', stroke: '#b7791f', text: '#7a4f12' },
   off: { fill: '#f3f4f6', stroke: '#d4d8df', text: '#a3aab6' },
   neutral: { fill: '#ffffff', stroke: '#5b6475', text: '#1a2233' },
+  pick: { fill: '#0e8f80', stroke: '#0a5c53', text: '#ffffff' },
 }
 
 const CHAIR_W = 10
@@ -46,6 +48,7 @@ export default function TableShape({
   selected = false,
   dimmed = false,
   label,
+  fontSize: fontSizeOverride,
   onActivate,
 }: {
   table: Table
@@ -53,11 +56,12 @@ export default function TableShape({
   selected?: boolean
   dimmed?: boolean
   label: string
+  fontSize?: number
   onActivate?: () => void
 }) {
   const c = fills[tone]
   const interactive = !!onActivate
-  const fontSize = Math.max(9, Math.min(14, Math.min(t.width, t.height) * 0.5))
+  const fontSize = fontSizeOverride ?? Math.max(9, Math.min(14, Math.min(t.width, t.height) * 0.5))
   const hitW = Math.max(MIN_HIT, t.width + 2 * (CHAIR_D + CHAIR_GAP))
   const hitH = Math.max(MIN_HIT, t.height + 2 * (CHAIR_D + CHAIR_GAP))
 

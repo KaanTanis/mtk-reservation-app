@@ -13,7 +13,7 @@ import (
 func signedIn(t *testing.T) (*Server, http.Handler, *http.Cookie) {
 	t.Helper()
 	s, h := withUser(t)
-	if _, err := seed.Tables(t.Context(), s.db, strings.NewReader(seed.TablesCSV)); err != nil {
+	if _, err := seed.Tables(t.Context(), s.db, strings.NewReader(seed.TablesCSV), false); err != nil {
 		t.Fatal(err)
 	}
 	c := sessionCookie(t, do(h, req{method: "POST", path: "/api/login", body: loginBody(testEmail, testPassword)}))
@@ -83,7 +83,7 @@ func TestReservationEndpointsRequireAuth(t *testing.T) {
 
 func TestEventFlowOverHTTP(t *testing.T) {
 	s, h, c := signedIn(t)
-	t24, t25 := tableID(t, s, "24"), tableID(t, s, "25")
+	t24, t25 := tableID(t, s, "30"), tableID(t, s, "31")
 
 	// Event creation: 201 with its fields, 422 on bad input.
 	rec := do(h, req{method: "POST", path: "/api/events", body: `{"name":"","date":"nope"}`, cookie: c})
@@ -122,7 +122,7 @@ func TestEventFlowOverHTTP(t *testing.T) {
 	decode(t, rec.Body, &created)
 	if created.ID == 0 || created.EventID != evID || created.Status != "option" || created.GuestName != "Ahmet Yılmaz" ||
 		created.Phone != "+905321234567" || created.PartySize != 4 || created.TotalCapacity != 4 ||
-		len(created.Tables) != 1 || created.Tables[0].Code != "24" || created.Tables[0].ID != t24 {
+		len(created.Tables) != 1 || created.Tables[0].Code != "30" || created.Tables[0].ID != t24 {
 		t.Fatalf("created %+v", created)
 	}
 
@@ -142,8 +142,8 @@ func TestEventFlowOverHTTP(t *testing.T) {
 		}
 	}
 	decode(t, rec.Body, &conflict)
-	if conflict.Error.Code != "table_conflict" || len(conflict.Error.Details.TableCodes) != 1 || conflict.Error.Details.TableCodes[0] != "24" ||
-		len(conflict.Error.Details.TableIDs) != 1 || conflict.Error.Details.TableIDs[0] != t24 || !strings.Contains(conflict.Error.Message, "24") {
+	if conflict.Error.Code != "table_conflict" || len(conflict.Error.Details.TableCodes) != 1 || conflict.Error.Details.TableCodes[0] != "30" ||
+		len(conflict.Error.Details.TableIDs) != 1 || conflict.Error.Details.TableIDs[0] != t24 || !strings.Contains(conflict.Error.Message, "30") {
 		t.Fatalf("conflict body %s", rec.Body)
 	}
 
@@ -168,7 +168,7 @@ func TestEventFlowOverHTTP(t *testing.T) {
 	}
 
 	// 422 capacity_short.
-	t16 := tableID(t, s, "16")
+	t16 := tableID(t, s, "21")
 	rec = do(h, req{method: "POST", path: evPath + "/reservations", body: resBody(3, t16), cookie: c})
 	if rec.Code != 422 || errorCode(rec) != "capacity_short" {
 		t.Fatalf("capacity: %d %s", rec.Code, rec.Body)
@@ -235,14 +235,14 @@ func TestEventFlowOverHTTP(t *testing.T) {
 		t.Fatalf("rebook after cancel: %d %s", rec.Code, rec.Body)
 	}
 
-	if rec := do(h, req{method: "GET", path: "/api/tables", cookie: c}); rec.Code != 200 || strings.Count(rec.Body.String(), `"cx"`) != 55 {
+	if rec := do(h, req{method: "GET", path: "/api/tables", cookie: c}); rec.Code != 200 || strings.Count(rec.Body.String(), `"cx"`) != 56 {
 		t.Fatalf("tables: %d", rec.Code)
 	}
 }
 
 func TestEventDetailAndList(t *testing.T) {
 	s, h, c := signedIn(t)
-	t24, t25, t26, t27 := tableID(t, s, "24"), tableID(t, s, "25"), tableID(t, s, "26"), tableID(t, s, "27")
+	t24, t25, t26, t27 := tableID(t, s, "30"), tableID(t, s, "31"), tableID(t, s, "32"), tableID(t, s, "33")
 	evID := newEventHTTP(t, h, c, "2026-12-31")
 	evPath := fmt.Sprintf("/api/events/%d", evID)
 
@@ -296,7 +296,7 @@ func TestEventDetailAndList(t *testing.T) {
 		t.Fatalf("reservations (cancelled included): %d", len(d.Reservations))
 	}
 	for _, r := range d.Reservations {
-		if r.ID == cc && (r.Status != "cancelled" || len(r.Tables) != 1 || r.Tables[0].Code != "27") {
+		if r.ID == cc && (r.Status != "cancelled" || len(r.Tables) != 1 || r.Tables[0].Code != "33") {
 			t.Errorf("cancelled reservation: %+v", r)
 		}
 	}
@@ -323,7 +323,7 @@ func TestEventDetailAndList(t *testing.T) {
 		TotalTables int `json:"total_tables"`
 	}
 	decode(t, rec.Body, &list)
-	if rec.Code != 200 || list.TotalTables != 55 || len(list.Events) != 1 {
+	if rec.Code != 200 || list.TotalTables != 56 || len(list.Events) != 1 {
 		t.Fatalf("list: %d %s", rec.Code, rec.Body)
 	}
 	if e := list.Events[0]; e.ID != evID || e.Bookings != 2 || e.Confirmed != 1 || e.Guests != 10 || e.TablesTaken != 3 {
@@ -350,7 +350,7 @@ func TestEventUpdateAndDelete(t *testing.T) {
 	}
 
 	// A cancelled reservation still blocks deletion.
-	rec := do(h, req{method: "POST", path: evPath + "/reservations", body: resBody(4, tableID(t, s, "24")), cookie: c})
+	rec := do(h, req{method: "POST", path: evPath + "/reservations", body: resBody(4, tableID(t, s, "30")), cookie: c})
 	var r struct{ ID int64 }
 	decode(t, rec.Body, &r)
 	do(h, req{method: "POST", path: fmt.Sprintf("/api/reservations/%d/status", r.ID), body: `{"status":"cancelled"}`, cookie: c})

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { LogOut, Map, Menu, PencilRuler, Share2 } from 'lucide-react'
+import { KeyRound, LogOut, Map, Menu, PencilRuler, Share2, Users } from 'lucide-react'
 import { useLogout, useMe } from '../api/auth'
 import { useFeedback } from './Feedback'
 import Sheet from './Sheet'
@@ -57,6 +57,15 @@ export default function MenuButton() {
           <button type="button" className={item} onClick={copyPlanLink}>
             <Share2 size={22} className="text-ink-soft" />
             Salon planı linkini kopyala
+          </button>
+          <div className="my-2 h-px bg-line" />
+          <button type="button" className={item} onClick={() => { setOpen(false); navigate('/kullanicilar') }}>
+            <Users size={22} className="text-ink-soft" />
+            Kullanıcılar
+          </button>
+          <button type="button" className={item} onClick={() => { setOpen(false); navigate('/hesap/sifre') }}>
+            <KeyRound size={22} className="text-ink-soft" />
+            Şifremi değiştir
           </button>
           <div className="my-2 h-px bg-line" />
           <button

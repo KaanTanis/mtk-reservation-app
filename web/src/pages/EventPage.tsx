@@ -4,6 +4,7 @@ import { Link, NavLink, useParams, useSearchParams } from 'react-router'
 import { useEvent } from '../api/events'
 import { useTables } from '../api/tables'
 import type { EventDetail, Reservation, Status, Table } from '../api/types'
+import AvailabilityShare from '../components/AvailabilityShare'
 import FloorPlan, { Legend, type TableVisual } from '../components/floor-plan/FloorPlan'
 import MenuButton from '../components/MenuButton'
 import ReservationCard, { CardTitle } from '../components/ReservationCard'
@@ -18,7 +19,8 @@ type Filter = 'all' | Status
 
 /**
  * One organisation. "Liste" is who booked which table; "Salon" is the room with taken
- * tables marked. The bottom bar (Liste, +, Salon) is where a thumb reaches on a phone.
+ * tables marked. The bottom bar (Liste, +, Salon) is where a thumb reaches on a phone; on a
+ * wide screen both are shown side by side, so the two tabs are hidden there and only "Yeni kayıt" stays.
  */
 export default function EventPage() {
   const eventId = Number(useParams().eventId)
@@ -43,7 +45,7 @@ export default function EventPage() {
   const pct = total ? Math.round((d.event.tables_taken / total) * 100) : 0
 
   const tab = (active: boolean) =>
-    `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] font-semibold lg:flex-none lg:flex-row lg:gap-2 lg:px-4 lg:text-[15px] ${active ? 'text-iznik lg:bg-iznik-wash' : 'text-ink-soft hover:text-ink'}`
+    `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] font-semibold lg:hidden ${active ? 'text-iznik' : 'text-ink-soft hover:text-ink'}`
 
   return (
     <div className="min-h-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pt-[4.5rem] lg:pb-0">
@@ -244,6 +246,7 @@ function Room({ d, tables, onOpen }: { d: EventDetail; tables: Table[]; onOpen: 
         className="bg-surface"
       />
       <Legend items={['free', 'small', 'busy']} labels={{ free: 'Boş', small: 'Opsiyon', busy: 'Kesin' }} />
+      <AvailabilityShare d={d} tables={tables} />
       <Sheet
         open={!!free}
         onClose={() => setFree(null)}

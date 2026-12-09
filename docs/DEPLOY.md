@@ -26,6 +26,8 @@ sudo nano /etc/rezervasyon.env
 sudo rez user add --email kisi@ornek.com --name "Ad Soyad"
 ```
 
+Sonraki kullanıcıları uygulamada menüden **Kullanıcılar** sayfasından ekleyebilirsiniz; şifreyi herkes **Şifremi değiştir** sayfasından değiştirir.
+
 ## Ters proxy
 
 Uygulama yalnız `127.0.0.1:8080` adresini dinler. Birini seçin:

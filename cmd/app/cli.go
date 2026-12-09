@@ -52,8 +52,9 @@ func cmdMigrate(ctx context.Context, cfg *config.Config) error {
 func cmdSeed(ctx context.Context, cfg *config.Config, args []string) error {
 	fs := flag.NewFlagSet("seed tables", flag.ContinueOnError)
 	file := fs.String("file", "", "gömülü masalar.csv yerine bu dosyayı kullan")
+	replace := fs.Bool("replace", false, "var olan tüm masaları silip CSV'yi yükle (kayıt geçmişi olan masalar pasif kalır)")
 	if len(args) == 0 || args[0] != "tables" {
-		return errors.New("kullanım: app seed tables [--file masalar.csv]")
+		return errors.New("kullanım: app seed tables [--file masalar.csv] [--replace]")
 	}
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
@@ -75,7 +76,7 @@ func cmdSeed(ctx context.Context, cfg *config.Config, args []string) error {
 	}
 	defer d.Close()
 
-	n, err := seed.Tables(ctx, d, r)
+	n, err := seed.Tables(ctx, d, r, *replace)
 	if err != nil {
 		return err
 	}
@@ -83,7 +84,11 @@ func cmdSeed(ctx context.Context, cfg *config.Config, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%d yeni masa eklendi (var olanlara dokunulmadı).\nAktif masalar:", n)
+	if *replace {
+		fmt.Printf("Masalar değiştirildi: %d masa yüklendi.\nAktif masalar:", n)
+	} else {
+		fmt.Printf("%d yeni masa eklendi (var olanlara dokunulmadı).\nAktif masalar:", n)
+	}
 	total := int64(0)
 	for _, c := range counts {
 		fmt.Printf("  %d kişilik: %d", c.Capacity, c.N)

@@ -9,6 +9,17 @@ import (
 	"context"
 )
 
+const countActiveUsers = `-- name: CountActiveUsers :one
+SELECT COUNT(*) FROM users WHERE is_active = 1
+`
+
+func (q *Queries) CountActiveUsers(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countActiveUsers)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (name, email, password_hash, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?)
@@ -135,6 +146,24 @@ func (q *Queries) SetUserActive(ctx context.Context, arg SetUserActiveParams) (i
 	return result.RowsAffected()
 }
 
+const setUserActiveByID = `-- name: SetUserActiveByID :execrows
+UPDATE users SET is_active = ?, updated_at = ? WHERE id = ?
+`
+
+type SetUserActiveByIDParams struct {
+	IsActive  int64
+	UpdatedAt int64
+	ID        int64
+}
+
+func (q *Queries) SetUserActiveByID(ctx context.Context, arg SetUserActiveByIDParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, setUserActiveByID, arg.IsActive, arg.UpdatedAt, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const updateUserPassword = `-- name: UpdateUserPassword :execrows
 UPDATE users SET password_hash = ?, updated_at = ? WHERE email = ?
 `
@@ -147,6 +176,24 @@ type UpdateUserPasswordParams struct {
 
 func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (int64, error) {
 	result, err := q.db.ExecContext(ctx, updateUserPassword, arg.PasswordHash, arg.UpdatedAt, arg.Email)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const updateUserPasswordByID = `-- name: UpdateUserPasswordByID :execrows
+UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?
+`
+
+type UpdateUserPasswordByIDParams struct {
+	PasswordHash string
+	UpdatedAt    int64
+	ID           int64
+}
+
+func (q *Queries) UpdateUserPasswordByID(ctx context.Context, arg UpdateUserPasswordByIDParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, updateUserPasswordByID, arg.PasswordHash, arg.UpdatedAt, arg.ID)
 	if err != nil {
 		return 0, err
 	}

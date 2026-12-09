@@ -1,5 +1,5 @@
 import { ArrowLeft, Armchair, Check, Minus, Phone, Plus, Users, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useEvent } from '../api/events'
@@ -11,13 +11,13 @@ import FloorPlan, { Legend, type TableVisual } from '../components/floor-plan/Fl
 import type { Tone } from '../components/floor-plan/TableShape'
 import Sheet from '../components/Sheet'
 import { Alert, Button, Field, inputClass, Placeholder } from '../components/ui'
-import { suggestTable, tableState, type TableState } from '../lib/tableState'
+import { tableState, type TableState } from '../lib/tableState'
 
 /**
  * New / change booking for an organisation, as a short wizard in the order a phone
  * call goes: how many → which table → who → read back and save. Tapping a number moves
- * on by itself; the best-fitting free table is pre-selected. Changing a booking opens on
- * the summary. The server re-checks everything on save (409 / 422).
+ * on by itself; the table is always picked by hand (nothing is pre-selected). Changing a
+ * booking opens on the summary. The server re-checks everything on save (409 / 422).
  */
 export default function ReservationFormPage() {
   const params = useParams()
@@ -252,22 +252,10 @@ const toneOf: Record<TableState, Tone> = { free: 'free', too_small: 'small', tak
 function TableStep({ f, detail, tables, selfId, onTables, onReason, reasonError, tableError }: { f: FormState; detail: EventDetail; tables: Table[]; selfId: number; onTables: (ids: number[]) => void; onReason: (v: string) => void; reasonError?: string; tableError?: string }) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const byId = useMemo(() => new Map(tables.map((t) => [t.id, t])), [tables])
-  const best = suggestTable(tables, detail, f.party_size, selfId)
-  const empty = f.table_ids.length === 0
-
-  // Pre-select the suggestion once so the common case is a single "Devam". Only once:
-  // if the user clears it to pick something else, it must stay cleared.
-  const autoPicked = useRef(false)
-  useEffect(() => {
-    if (best && empty && !autoPicked.current) onTables([best.id])
-    autoPicked.current = true
-  }, [best, empty, onTables])
-
   const chosen = f.table_ids.map((id) => byId.get(id)).filter((t): t is Table => !!t)
   const capacity = chosen.reduce((n, t) => n + t.capacity, 0)
   const short = chosen.length > 0 && capacity < f.party_size
   const taken = chosen.filter((t) => tableState(t, detail, 0, selfId) === 'taken')
-  const isSuggestion = best && chosen.length === 1 && chosen[0].id === best.id
 
   return (
     <>
@@ -276,7 +264,7 @@ function TableStep({ f, detail, tables, selfId, onTables, onReason, reasonError,
 
       {chosen.length > 0 ? (
         <div className="rounded-[28px] bg-surface p-5">
-          <p className="text-[15px] font-medium text-ink-soft">{isSuggestion ? 'En uygun boş masa' : 'Seçtiğiniz masa'}</p>
+          <p className="text-[15px] font-medium text-ink-soft">Seçtiğiniz masa</p>
           <p className="mt-1.5 font-display text-[44px] leading-none font-semibold tracking-tight">Masa {chosen.map((t) => t.code).join(' + ')}</p>
           <p className={`mt-3 flex items-center gap-1.5 text-[16px] font-semibold ${short ? 'text-saffron' : 'text-turq'}`}>
             {short ? `${capacity} kişilik, ${f.party_size - capacity} kişi eksik` : <><Check size={18} /> {capacity} kişilik, yeterli</>}
@@ -284,13 +272,13 @@ function TableStep({ f, detail, tables, selfId, onTables, onReason, reasonError,
         </div>
       ) : (
         <div className="rounded-[28px] bg-surface p-5 text-[16px] text-ink-soft">
-          {f.party_size} kişiyi tek başına alan boş masa kalmadı. Planı açıp birkaç masayı birlikte seçebilirsiniz.
+          Henüz masa seçilmedi. Planı açıp {f.party_size} kişi için boş bir masaya dokunun; gerekirse birkaç masayı birlikte seçebilirsiniz.
         </div>
       )}
       {taken.length > 0 && <div className="mt-3"><Alert>Masa {taken.map((t) => t.code).join(', ')} başka bir kayıtta. Başka masa seçin.</Alert></div>}
 
-      <Button size="lg" className="mt-3 w-full" onClick={() => setPickerOpen(true)}>
-        <Armchair size={20} /> {chosen.length ? 'Başka masa seç' : 'Planı aç'}
+      <Button size="lg" tone={chosen.length ? 'neutral' : 'primary'} className="mt-3 w-full" onClick={() => setPickerOpen(true)}>
+        <Armchair size={20} /> {chosen.length ? 'Başka masa seç' : 'Masa seç'}
       </Button>
 
       {short && (

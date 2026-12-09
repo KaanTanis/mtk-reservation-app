@@ -14,7 +14,7 @@ Kararlar: [PLAN.md](PLAN.md). Biten madde `[x]` yapılır; faz bitince "Ne yapt�
 ## 1. Temel
 
 - [x] Tek binary: API, gömülü arayüz, sağlık kontrolü
-- [x] SQLite, migration, 55 masalık başlangıç verisi
+- [x] SQLite, migration, 56 masalık başlangıç verisi
 - [x] Giriş, oturum, CSRF koruması, hız sınırı
 
 **Ne yaptık:** Yönetim komutlarıyla (`seed`, `user`, `backup`) birlikte çalışan temel uygulama.
@@ -34,6 +34,8 @@ Kararlar: [PLAN.md](PLAN.md). Biten madde `[x]` yapılır; faz bitince "Ne yapt�
 - [x] Masa düzenleyici
 - [x] Misafir linki ve genel salon planı
 - [x] Yeni giriş ekranı
+- [x] Kullanıcı yönetimi ve şifre değiştirme sayfaları
+- [x] Müsait masalar görseli: salon görünümünden tek dokunuşla müşteriye gidecek PNG ve açıklama
 
 **Ne yaptık:** Liste ve plan aynı veriyi gösteriyor; misafir yalnız kendi kaydını görüyor.
 

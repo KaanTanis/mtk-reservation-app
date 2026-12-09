@@ -33,7 +33,7 @@ func newEnv(t *testing.T) *env {
 	if _, err := d.Migrate(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := seed.Tables(ctx, d, strings.NewReader(seed.TablesCSV)); err != nil {
+	if _, err := seed.Tables(ctx, d, strings.NewReader(seed.TablesCSV), false); err != nil {
 		t.Fatal(err)
 	}
 	u, err := auth.CreateUser(ctx, d, "Ayşe", "ayse@ornek.com", "dogru-sifre-1")
@@ -134,18 +134,18 @@ func TestUpdateEvent(t *testing.T) {
 func TestCreateDefaultsToOption(t *testing.T) {
 	e := newEnv(t)
 	ev := e.event(t, "A")
-	r := e.book(t, ev.ID, 4, e.tableID(t, "24"))
+	r := e.book(t, ev.ID, 4, e.tableID(t, "30"))
 	if r.Status != booking.StatusOption || r.EventID != ev.ID || r.PhoneNormalized != "+905321234567" ||
-		len(r.Tables) != 1 || r.Tables[0].Code != "24" || r.TotalCapacity != 4 {
+		len(r.Tables) != 1 || r.Tables[0].Code != "30" || r.TotalCapacity != 4 {
 		t.Fatalf("%+v", r)
 	}
-	i := in(4, e.tableID(t, "25"))
+	i := in(4, e.tableID(t, "31"))
 	i.Status = booking.StatusConfirmed
 	c, err := e.svc.Create(context.Background(), e.user, ev.ID, i)
 	if err != nil || c.Status != booking.StatusConfirmed {
 		t.Fatalf("%+v %v", c, err)
 	}
-	i = in(4, e.tableID(t, "26"))
+	i = in(4, e.tableID(t, "32"))
 	i.Status = booking.StatusCancelled
 	_, err = e.svc.Create(context.Background(), e.user, ev.ID, i)
 	if f := fields(t, err); f["status"] == "" {
@@ -163,7 +163,7 @@ func TestCreateValidationAndUnknownEvent(t *testing.T) {
 			t.Errorf("missing field error %s: %v", k, f)
 		}
 	}
-	_, err = e.svc.Create(context.Background(), e.user, 999, in(2, e.tableID(t, "16")))
+	_, err = e.svc.Create(context.Background(), e.user, 999, in(2, e.tableID(t, "21")))
 	if !errors.Is(err, booking.ErrEventNotFound) {
 		t.Fatalf("got %v", err)
 	}
@@ -176,11 +176,11 @@ func TestCreateValidationAndUnknownEvent(t *testing.T) {
 func TestSameTableSameEventConflicts(t *testing.T) {
 	e := newEnv(t)
 	ev := e.event(t, "A")
-	t24 := e.tableID(t, "24")
+	t24 := e.tableID(t, "30")
 	e.book(t, ev.ID, 4, t24)
 	_, err := e.svc.Create(context.Background(), e.user, ev.ID, in(2, t24))
 	var ce *booking.ConflictError
-	if !errors.As(err, &ce) || !slices.Equal(ce.TableCodes, []string{"24"}) || !slices.Equal(ce.TableIDs, []int64{t24}) {
+	if !errors.As(err, &ce) || !slices.Equal(ce.TableCodes, []string{"30"}) || !slices.Equal(ce.TableIDs, []int64{t24}) {
 		t.Fatalf("got %T %v", err, err)
 	}
 }
@@ -188,7 +188,7 @@ func TestSameTableSameEventConflicts(t *testing.T) {
 func TestSameTableDifferentEventOK(t *testing.T) {
 	e := newEnv(t)
 	a, b := e.event(t, "A"), e.event(t, "B")
-	t24 := e.tableID(t, "24")
+	t24 := e.tableID(t, "30")
 	e.book(t, a.ID, 4, t24)
 	e.book(t, b.ID, 4, t24)
 }
@@ -197,7 +197,7 @@ func TestCancelFreesTablesButKeepsThem(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	ev := e.event(t, "A")
-	t24 := e.tableID(t, "24")
+	t24 := e.tableID(t, "30")
 	r := e.book(t, ev.ID, 4, t24)
 	c, err := e.svc.ChangeStatus(ctx, e.user, r.ID, booking.StatusCancelled)
 	if err != nil || c.Status != booking.StatusCancelled || len(c.Tables) != 1 || c.Tables[0].ID != t24 {
@@ -217,7 +217,7 @@ func TestStatusTransitions(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	ev := e.event(t, "A")
-	r := e.book(t, ev.ID, 4, e.tableID(t, "24"))
+	r := e.book(t, ev.ID, 4, e.tableID(t, "30"))
 	for _, to := range []booking.Status{booking.StatusConfirmed, booking.StatusOption, booking.StatusConfirmed, booking.StatusCancelled} {
 		got, err := e.svc.ChangeStatus(ctx, e.user, r.ID, to)
 		if err != nil || got.Status != to {
@@ -242,12 +242,12 @@ func TestStatusTransitions(t *testing.T) {
 func TestMultiTableConflictWritesNothing(t *testing.T) {
 	e := newEnv(t)
 	ev := e.event(t, "A")
-	t24, t25, t26 := e.tableID(t, "24"), e.tableID(t, "25"), e.tableID(t, "26")
+	t24, t25, t26 := e.tableID(t, "30"), e.tableID(t, "31"), e.tableID(t, "32")
 	e.book(t, ev.ID, 4, t25)
 	before := e.activeRows(t, ev.ID)
 	_, err := e.svc.Create(context.Background(), e.user, ev.ID, in(10, t24, t25, t26))
 	var ce *booking.ConflictError
-	if !errors.As(err, &ce) || !slices.Equal(ce.TableCodes, []string{"25"}) {
+	if !errors.As(err, &ce) || !slices.Equal(ce.TableCodes, []string{"31"}) {
 		t.Fatalf("got %T %v", err, err)
 	}
 	var res, rows int
@@ -261,7 +261,7 @@ func TestMultiTableConflictWritesNothing(t *testing.T) {
 func TestCapacity(t *testing.T) {
 	e := newEnv(t)
 	ev := e.event(t, "A")
-	t16 := e.tableID(t, "16") // seats 2
+	t16 := e.tableID(t, "21") // seats 2
 	_, err := e.svc.Create(context.Background(), e.user, ev.ID, in(3, t16))
 	var ce *booking.CapacityError
 	if !errors.As(err, &ce) || ce.Capacity != 2 || ce.PartySize != 3 {
@@ -274,7 +274,7 @@ func TestCapacity(t *testing.T) {
 		t.Fatalf("%+v %v", r, err)
 	}
 	// A reason is dropped when the tables are big enough.
-	i = in(2, e.tableID(t, "24"))
+	i = in(2, e.tableID(t, "30"))
 	i.CapacityOverrideReason = "gereksiz"
 	r, err = e.svc.Create(context.Background(), e.user, ev.ID, i)
 	if err != nil || r.CapacityOverrideReason != "" {
@@ -285,7 +285,7 @@ func TestCapacity(t *testing.T) {
 func TestInactiveOrNonReservableTableRejected(t *testing.T) {
 	e := newEnv(t)
 	ev := e.event(t, "A")
-	for col, code := range map[string]string{"is_active": "24", "is_reservable": "25"} {
+	for col, code := range map[string]string{"is_active": "30", "is_reservable": "31"} {
 		if _, err := e.d.W.Exec(`UPDATE restaurant_tables SET `+col+` = 0 WHERE code = ?`, code); err != nil {
 			t.Fatal(err)
 		}
@@ -300,7 +300,7 @@ func TestUpdateMovesTablesAndExcludesItself(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	ev := e.event(t, "A")
-	t24, t25, t26 := e.tableID(t, "24"), e.tableID(t, "25"), e.tableID(t, "26")
+	t24, t25, t26 := e.tableID(t, "30"), e.tableID(t, "31"), e.tableID(t, "32")
 	r := e.book(t, ev.ID, 4, t24)
 	other := e.book(t, ev.ID, 4, t26)
 
@@ -320,7 +320,7 @@ func TestUpdateMovesTablesAndExcludesItself(t *testing.T) {
 	// Move onto another booking's table: conflict, unchanged.
 	_, err = e.svc.Update(ctx, e.user, r.ID, in(4, t25, t26))
 	var ce *booking.ConflictError
-	if !errors.As(err, &ce) || !slices.Equal(ce.TableCodes, []string{"26"}) {
+	if !errors.As(err, &ce) || !slices.Equal(ce.TableCodes, []string{"32"}) {
 		t.Fatalf("got %T %v", err, err)
 	}
 	again, _ := e.svc.Get(ctx, r.ID)
@@ -339,7 +339,7 @@ func TestUpdateCancelledCannotMoveTables(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	ev := e.event(t, "A")
-	t24, t25 := e.tableID(t, "24"), e.tableID(t, "25")
+	t24, t25 := e.tableID(t, "30"), e.tableID(t, "31")
 	r := e.book(t, ev.ID, 4, t24)
 	if _, err := e.svc.ChangeStatus(ctx, e.user, r.ID, booking.StatusCancelled); err != nil {
 		t.Fatal(err)
@@ -363,7 +363,7 @@ func TestGetEventCountsIgnoreCancelled(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	ev := e.event(t, "A")
-	t24, t25, t26, t27 := e.tableID(t, "24"), e.tableID(t, "25"), e.tableID(t, "26"), e.tableID(t, "27")
+	t24, t25, t26, t27 := e.tableID(t, "30"), e.tableID(t, "31"), e.tableID(t, "32"), e.tableID(t, "33")
 	a := e.book(t, ev.ID, 4, t24)
 	b := e.book(t, ev.ID, 6, t25, t26)
 	c := e.book(t, ev.ID, 3, t27)
@@ -417,7 +417,7 @@ func TestDeleteEvent(t *testing.T) {
 	}
 
 	ev := e.event(t, "busy")
-	r := e.book(t, ev.ID, 4, e.tableID(t, "24"))
+	r := e.book(t, ev.ID, 4, e.tableID(t, "30"))
 	if err := e.svc.DeleteEvent(ctx, ev.ID); !errors.Is(err, booking.ErrEventNotEmpty) {
 		t.Fatalf("with reservation: %v", err)
 	}
@@ -483,7 +483,7 @@ func TestConcurrentSameTableOneWinner(t *testing.T) {
 	svcs := []*booking.Service{e.svc, {DB: d2}}
 
 	ev := e.event(t, "A")
-	t24 := e.tableID(t, "24")
+	t24 := e.tableID(t, "30")
 
 	const n = 20
 	var wg sync.WaitGroup

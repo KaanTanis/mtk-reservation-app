@@ -17,3 +17,6 @@ DELETE FROM sessions WHERE user_id = ?;
 
 -- name: DeleteExpiredSessions :execrows
 DELETE FROM sessions WHERE expires_at <= ?;
+
+-- name: DeleteUserSessionsExcept :exec
+DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?;
