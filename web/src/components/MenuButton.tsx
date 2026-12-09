@@ -6,7 +6,7 @@ import { useFeedback } from './Feedback'
 import Sheet from './Sheet'
 
 /** The rarely-needed things live here, out of the way of the daily flow. */
-export default function MenuButton() {
+export default function MenuButton({ eventToken }: { eventToken?: string } = {}) {
   const [open, setOpen] = useState(false)
   const me = useMe()
   const logout = useLogout()
@@ -15,8 +15,12 @@ export default function MenuButton() {
 
   const item = 'flex min-h-14 w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[17px] font-medium hover:bg-paper'
 
+  // Inside an organisation the customer link shows that organisation's free tables;
+  // elsewhere it is the plain room plan.
+  const planPath = eventToken ? `/salon/${eventToken}` : '/salon'
+
   async function copyPlanLink() {
-    const url = `${location.origin}/salon`
+    const url = `${location.origin}${planPath}`
     try {
       await navigator.clipboard.writeText(url)
       toast('Salon planı linki kopyalandı')
@@ -50,13 +54,13 @@ export default function MenuButton() {
             <PencilRuler size={22} className="text-ink-soft" />
             Masaların yerini düzenle
           </button>
-          <button type="button" className={item} onClick={() => { setOpen(false); window.open('/salon', '_blank') }}>
+          <button type="button" className={item} onClick={() => { setOpen(false); window.open(planPath, '_blank') }}>
             <Map size={22} className="text-ink-soft" />
-            Müşterinin gördüğü salon planı
+            {eventToken ? 'Müşterinin gördüğü müsait masalar' : 'Müşterinin gördüğü salon planı'}
           </button>
           <button type="button" className={item} onClick={copyPlanLink}>
             <Share2 size={22} className="text-ink-soft" />
-            Salon planı linkini kopyala
+            {eventToken ? 'Müsait masalar linkini kopyala' : 'Salon planı linkini kopyala'}
           </button>
           <div className="my-2 h-px bg-line" />
           <button type="button" className={item} onClick={() => { setOpen(false); navigate('/kullanicilar') }}>

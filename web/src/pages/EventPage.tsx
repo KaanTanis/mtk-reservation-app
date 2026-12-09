@@ -56,7 +56,7 @@ export default function EventPage() {
               <ArrowLeft size={20} /> Organizasyonlar
             </Link>
             <span className="flex-1" />
-            <MenuButton />
+            <MenuButton eventToken={d.event.public_token} />
           </div>
           <h1 className="mt-1 px-1 font-display text-[32px] leading-[1.05] font-semibold tracking-tight">{d.event.name}</h1>
           <p className="mt-1.5 px-1 text-[16px] text-ink-soft">{fullDate(d.event.date)}</p>

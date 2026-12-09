@@ -1,7 +1,7 @@
-import { Copy, Download, ImageIcon, Share2 } from 'lucide-react'
+import { Copy, Download, ImageIcon, Link2, Share2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { EventDetail, Table } from '../api/types'
-import { availabilityCaption, freeTables, svgToPng } from '../lib/availability'
+import { availabilityCaption, eventSalonUrl, freeTables, svgToPng } from '../lib/availability'
 import { useVenue } from '../lib/venue'
 import { useFeedback } from './Feedback'
 import Sheet from './Sheet'
@@ -81,6 +81,16 @@ export default function AvailabilityShare({ d, tables }: { d: EventDetail; table
       toast('Görsel kopyalanamadı. İndirmeyi deneyin.', 'error')
     }
   }
+  async function copyLink() {
+    const token = d.event.public_token
+    if (!token) return
+    try {
+      await navigator.clipboard.writeText(eventSalonUrl(token))
+      toast('Link kopyalandı: açan, güncel müsait masaları görür')
+    } catch {
+      toast('Kopyalanamadı', 'error')
+    }
+  }
   async function copyCaption() {
     try {
       await navigator.clipboard.writeText(caption)
@@ -147,6 +157,11 @@ export default function AvailabilityShare({ d, tables }: { d: EventDetail; table
             <Button size="lg" onClick={copyCaption}>
               <Copy size={20} /> Açıklamayı kopyala
             </Button>
+            {d.event.public_token && (
+              <Button size="lg" className="sm:col-span-2" onClick={copyLink}>
+                <Link2 size={20} /> Canlı linki kopyala (açan güncel durumu görür)
+              </Button>
+            )}
           </div>
           <details className="rounded-2xl bg-paper px-4 py-3 text-[15px]">
             <summary className="cursor-pointer font-semibold">Görselle gidecek açıklama</summary>

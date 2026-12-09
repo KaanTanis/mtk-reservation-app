@@ -13,7 +13,7 @@ ORDER BY e.event_date, e.id;
 SELECT * FROM events WHERE id = ?;
 
 -- name: InsertEvent :one
-INSERT INTO events (name, event_date, created_at, updated_at) VALUES (?, ?, ?, ?)
+INSERT INTO events (name, event_date, public_token, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
 RETURNING *;
 
 -- name: UpdateEvent :execrows
@@ -24,3 +24,6 @@ SELECT COUNT(*) FROM reservations WHERE event_id = ?;
 
 -- name: DeleteEvent :execrows
 DELETE FROM events WHERE id = ?;
+
+-- name: GetEventByPublicToken :one
+SELECT * FROM events WHERE public_token = ? AND public_token <> '';

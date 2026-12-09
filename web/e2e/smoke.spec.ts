@@ -93,6 +93,18 @@ test('organizasyon → kayıt sihirbazı → salon → kesinleştir → misafire
     await p.goto(new URL('/salon', link).toString())
     await expect(p.getByText(/toplam 56 masa/)).toBeVisible()
     await expect(p.locator('body')).not.toContainText('Duman')
+
+    // organizasyona özel link: müsait masalar yeşil, dolu olanlar ayrı; kişi bilgisi yok
+    const eventId = new URL(page.url()).pathname.match(/\/o\/(\d+)/)![1]
+    const token = await page.evaluate(async (id) => (await (await fetch(`/api/events/${id}`)).json()).event.public_token as string, eventId)
+    await p.goto(new URL(`/salon/${token}`, link).toString())
+    await expect(p.getByRole('heading', { name: 'Müsait masalar' })).toBeVisible()
+    await expect(p.getByText('Yeşil masalardan birini seçin')).toBeVisible()
+    await expect(p.getByRole('img', { name: 'Masa 30, dolu' })).toBeVisible()
+    await expect(p.getByRole('img', { name: 'Masa 31, 4 kişilik, müsait' })).toBeVisible()
+    await expect(p.locator('body')).not.toContainText('Duman Testi')
+    await expect(p.locator('body')).not.toContainText('0532')
+    await noHorizontalOverflow(p)
     await guest.close()
   })
 })

@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PasswordPage from './pages/PasswordPage'
 import PlanEditorPage from './pages/PlanEditorPage'
+import PublicEventPlanPage from './pages/PublicEventPlanPage'
 import PublicFloorPlanPage from './pages/PublicFloorPlanPage'
 import PublicReservationPage from './pages/PublicReservationPage'
 import ReservationFormPage from './pages/ReservationFormPage'
@@ -19,11 +20,12 @@ import UsersPage from './pages/UsersPage'
 //   /plan/duzenle                  move tables on the floor plan
 //   /kullanicilar                  user management
 //   /hesap/sifre                   change own password
-//   /r/:token, /salon              public (no session)
+//   /r/:token, /salon              public (no session); /salon/:token = one organisation's free tables
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/r/:token', element: <PublicReservationPage /> },
   { path: '/salon', element: <PublicFloorPlanPage /> },
+  { path: '/salon/:token', element: <PublicEventPlanPage /> },
   {
     element: <RequireAuth />,
     children: [

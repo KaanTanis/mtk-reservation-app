@@ -72,3 +72,6 @@ export async function svgToPng(svg: string, scale = 2): Promise<Blob> {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Görsel üretilemedi.'))), 'image/png'),
   )
 }
+
+/** The link a customer opens to see which tables are free right now. */
+export const eventSalonUrl = (token: string) => `${location.origin}/salon/${token}`

@@ -9,11 +9,12 @@ import (
 )
 
 type Event struct {
-	ID        int64
-	Name      string
-	EventDate string
-	CreatedAt int64
-	UpdatedAt int64
+	ID          int64
+	Name        string
+	EventDate   string
+	CreatedAt   int64
+	UpdatedAt   int64
+	PublicToken string
 }
 
 type Reservation struct {

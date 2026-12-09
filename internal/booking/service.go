@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"reservation/internal/auth"
 	"reservation/internal/db"
 	"reservation/internal/db/store"
 )
@@ -51,6 +52,9 @@ type Event struct {
 	Confirmed   int64  `json:"confirmed"`    // of which confirmed
 	Guests      int64  `json:"guests"`       // people in active bookings
 	TablesTaken int64  `json:"tables_taken"` // tables held by active bookings
+	// PublicToken is the code in the customer-facing salon link (/salon/CODE). Staff only;
+	// set on a single event (detail, create), left out of the list.
+	PublicToken string `json:"public_token,omitempty"`
 }
 
 func validateEvent(in EventInput) (EventInput, error) {
@@ -83,12 +87,13 @@ func (s *Service) CreateEvent(ctx context.Context, in EventInput) (Event, error)
 		return Event{}, err
 	}
 	var e store.Event
+	token, _ := auth.NewToken()
 	err = s.DB.WriteTx(ctx, func(tx *sql.Tx) error {
 		now := s.now().Unix()
-		e, err = store.New(tx).InsertEvent(ctx, store.InsertEventParams{Name: in.Name, EventDate: in.Date, CreatedAt: now, UpdatedAt: now})
+		e, err = store.New(tx).InsertEvent(ctx, store.InsertEventParams{Name: in.Name, EventDate: in.Date, PublicToken: token, CreatedAt: now, UpdatedAt: now})
 		return err
 	})
-	return Event{ID: e.ID, Name: e.Name, Date: e.EventDate}, err
+	return Event{ID: e.ID, Name: e.Name, Date: e.EventDate, PublicToken: e.PublicToken}, err
 }
 
 func (s *Service) UpdateEvent(ctx context.Context, id int64, in EventInput) error {
@@ -155,7 +160,7 @@ func (s *Service) GetEvent(ctx context.Context, id int64) (EventDetail, error) {
 	if err != nil {
 		return EventDetail{}, err
 	}
-	d := EventDetail{Event: Event{ID: e.ID, Name: e.Name, Date: e.EventDate}, Reservations: list, Occupancy: map[int64]int64{}}
+	d := EventDetail{Event: Event{ID: e.ID, Name: e.Name, Date: e.EventDate, PublicToken: e.PublicToken}, Reservations: list, Occupancy: map[int64]int64{}}
 	for _, o := range occ {
 		d.Occupancy[o.TableID] = o.ReservationID
 	}

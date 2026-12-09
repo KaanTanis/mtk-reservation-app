@@ -36,6 +36,7 @@ Kararlar: [PLAN.md](PLAN.md). Biten madde `[x]` yapılır; faz bitince "Ne yapt�
 - [x] Yeni giriş ekranı
 - [x] Kullanıcı yönetimi ve şifre değiştirme sayfaları
 - [x] Müsait masalar görseli: salon görünümünden tek dokunuşla müşteriye gidecek PNG ve açıklama
+- [x] Müşteri salon linki organizasyona özel: müsait ve dolu masalar ayrı görünür (`/salon/KOD`)
 
 **Ne yaptık:** Liste ve plan aynı veriyi gösteriyor; misafir yalnız kendi kaydını görüyor.
 

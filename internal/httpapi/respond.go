@@ -90,7 +90,7 @@ func logRequests(next http.Handler) http.Handler {
 // redactPath keeps share tokens out of the logs: anyone with log access could
 // otherwise open a customer's link.
 func redactPath(p string) string {
-	for _, prefix := range []string{"/api/public/r/", "/r/"} {
+	for _, prefix := range []string{"/api/public/r/", "/r/", "/api/public/events/", "/salon/"} {
 		if strings.HasPrefix(p, prefix) && len(p) > len(prefix) {
 			return prefix + "[gizli]"
 		}

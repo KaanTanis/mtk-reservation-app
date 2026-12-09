@@ -41,6 +41,7 @@ export type Event = {
   confirmed: number
   guests: number
   tables_taken: number
+  public_token?: string // code of the customer-facing salon link; only on a single event
 }
 
 export type EventDetail = {

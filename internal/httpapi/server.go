@@ -73,6 +73,7 @@ func (s *Server) Routes() http.Handler {
 
 	// Public share endpoints (no login; rate limited, never leak internal data)
 	mux.Handle("GET /api/public/r/{token}", s.publicLimiter.middleware(publicHeaders(http.HandlerFunc(s.handlePublicReservation))))
+	mux.Handle("GET /api/public/events/{token}", s.publicLimiter.middleware(publicHeaders(http.HandlerFunc(s.handlePublicEvent))))
 	mux.Handle("GET /api/public/floor-plan", s.publicLimiter.middleware(publicHeaders(http.HandlerFunc(s.handlePublicFloorPlan))))
 
 	// Unknown API paths must return JSON 404, never the SPA's index.html.

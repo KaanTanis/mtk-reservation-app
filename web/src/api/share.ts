@@ -49,6 +49,13 @@ export type PublicReservation = {
 export type PublicTable = Pick<Table, 'code' | 'capacity' | 'shape' | 'cx' | 'cy' | 'width' | 'height' | 'rotation'>
 export type PublicFloorPlan = { venue: string; tables: PublicTable[] }
 
+/** One organisation's salon for a customer: each table taken or not, nothing about who. */
+export type PublicEventPlan = {
+  venue: string
+  event: { name: string; date: string }
+  tables: (PublicTable & { taken: boolean })[]
+}
+
 const publicOpts = { retry: false, refetchInterval: false as const, refetchOnWindowFocus: false }
 
 export function usePublicReservation(token: string) {
@@ -78,4 +85,15 @@ export function toPlanTables(ts: PublicTable[]): Table[] {
     is_active: true,
     is_reservable: true,
   }))
+}
+
+/** Availability changes while a customer looks, so the page refreshes itself. */
+export function usePublicEvent(token: string) {
+  return useQuery({
+    queryKey: ['public', 'event', token],
+    queryFn: ({ signal }) => api<PublicEventPlan>(`/api/public/events/${encodeURIComponent(token)}`, { signal }),
+    retry: false,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  })
 }

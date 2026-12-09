@@ -54,13 +54,14 @@ Aksi belirtilmedikçe oturum gerekir. Hepsi `/api` altındadır.
 | `GET /tables`, `PUT /tables/layout` | Masalar ve yerleşim |
 | `GET /public/r/{token}` | Misafirin kaydı (oturumsuz) |
 | `GET /public/floor-plan` | Mekan adı ve yerleşim (oturumsuz) |
+| `GET /public/events/{kod}` | Organizasyonun salonu: her masa dolu/boş, başka bir şey yok (oturumsuz) |
 
 Hata biçimi: `{"error": {"code", "message", "details"}}`. Önemli kodlar: `validation`, `table_conflict` (409), `capacity_short`, `invalid_transition`, `event_not_empty` (409), `email_taken` (409), `wrong_password` (422), `last_active_user` (409).
 
 ## Güvenlik ve gizlilik
 
 - Parola bcrypt ile, oturum ve paylaşım tokenları SHA-256 özetiyle saklanır.
-- Public uçlar telefon, iç not ve iç ID döndürmez; ad "Ahmet Y." biçiminde kısaltılır; doluluk gösterilmez.
+- Public uçlar telefon, iç not ve iç ID döndürmez; ad "Ahmet Y." biçiminde kısaltılır. Genel `/salon` doluluk göstermez. Organizasyona özel `/salon/{kod}` linki yalnız masa başına dolu/boş gösterir (kod tahmin edilemez, 128 bit; isim, telefon, not, durum yok); organizasyondan 30 gün sonra çalışmaz. Kod loglara yazılmaz.
 - Misafir linki organizasyondan 30 gün sonra sona erer; yenilenince eskisi çalışmaz.
 
 ## İşletmeyle netleşecekler

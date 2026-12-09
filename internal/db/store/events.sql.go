@@ -33,7 +33,7 @@ func (q *Queries) DeleteEvent(ctx context.Context, id int64) (int64, error) {
 }
 
 const getEvent = `-- name: GetEvent :one
-SELECT id, name, event_date, created_at, updated_at FROM events WHERE id = ?
+SELECT id, name, event_date, created_at, updated_at, public_token FROM events WHERE id = ?
 `
 
 func (q *Queries) GetEvent(ctx context.Context, id int64) (Event, error) {
@@ -45,26 +45,47 @@ func (q *Queries) GetEvent(ctx context.Context, id int64) (Event, error) {
 		&i.EventDate,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PublicToken,
+	)
+	return i, err
+}
+
+const getEventByPublicToken = `-- name: GetEventByPublicToken :one
+SELECT id, name, event_date, created_at, updated_at, public_token FROM events WHERE public_token = ? AND public_token <> ''
+`
+
+func (q *Queries) GetEventByPublicToken(ctx context.Context, publicToken string) (Event, error) {
+	row := q.db.QueryRowContext(ctx, getEventByPublicToken, publicToken)
+	var i Event
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.EventDate,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.PublicToken,
 	)
 	return i, err
 }
 
 const insertEvent = `-- name: InsertEvent :one
-INSERT INTO events (name, event_date, created_at, updated_at) VALUES (?, ?, ?, ?)
-RETURNING id, name, event_date, created_at, updated_at
+INSERT INTO events (name, event_date, public_token, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+RETURNING id, name, event_date, created_at, updated_at, public_token
 `
 
 type InsertEventParams struct {
-	Name      string
-	EventDate string
-	CreatedAt int64
-	UpdatedAt int64
+	Name        string
+	EventDate   string
+	PublicToken string
+	CreatedAt   int64
+	UpdatedAt   int64
 }
 
 func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) (Event, error) {
 	row := q.db.QueryRowContext(ctx, insertEvent,
 		arg.Name,
 		arg.EventDate,
+		arg.PublicToken,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -75,6 +96,7 @@ func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) (Event
 		&i.EventDate,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PublicToken,
 	)
 	return i, err
 }
