@@ -408,7 +408,7 @@ function SummaryStep({ f, set, go, editing, errors, tables }: { f: FormState; se
           </button>
         ) : (
           <>
-            <Field label="Misafirin notu" hint="Misafire gönderilen linkte de görünür. Örn: doğum günü, mama sandalyesi." error={errors.public_note}>
+            <Field label="Misafirin notu" hint="Misafire gönderilen linkte de görünür." error={errors.public_note}>
               <textarea rows={2} className={inputClass} value={f.public_note} onChange={(e) => set('public_note', e.target.value)} />
             </Field>
             <Field label="Ekip notu" hint="Yalnız ekip görür." error={errors.internal_note}>
